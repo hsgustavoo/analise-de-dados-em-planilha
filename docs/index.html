@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Análise de Vendas & Estoque (KPIs a partir de Planilhas) | Gustavo Henrique (hsgustavoo)</title>
+  <style>
+:root {
+  --floresta: #0F2E2A;
+  --esmeralda: #1F6F5C;
+  --champagne: #C8A86B;
+  --marfim: #F6F1E7;
+  --bg: #F8F5F0;
+  --texto: #263631;
+  --linha: #DDD5C7;
+}
+* { box-sizing: border-box; margin: 0; }
+body { font: 15px/1.6 'Inter', 'Segoe UI', system-ui, sans-serif; color: var(--texto); background: var(--bg); }
+a { color: var(--esmeralda); }
+.topbar { background: var(--floresta); color: var(--marfim); padding: 14px 24px; border-bottom: 2px solid var(--champagne); }
+.topbar-in { max-width: 1100px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; font-size: 16px; }
+.badge-hs { width: 30px; height: 30px; border-radius: 8px; background: var(--esmeralda); color: #fff; display: grid; place-items: center; font-size: 13px; border: 1px solid var(--champagne); }
+.nav-links { display: flex; gap: 14px; font-size: 13.5px; }
+.nav-links a { color: var(--marfim); text-decoration: none; opacity: .9; }
+.nav-links a:hover { color: var(--champagne); opacity: 1; }
+.hero { background: linear-gradient(135deg, #0B221F 0%, #0F2E2A 60%, #164038 100%); color: #fff; padding: 44px 24px; }
+.wrap { max-width: 1100px; margin: 0 auto; }
+.eyebrow { color: var(--champagne); text-transform: uppercase; letter-spacing: 1.6px; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.hero h1 { font-size: clamp(26px, 4vw, 38px); line-height: 1.15; margin-bottom: 12px; }
+.hero p { max-width: 740px; color: #D7E1DD; font-size: 16px; }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+.pill { background: rgba(31,111,92,.35); border: 1px solid rgba(200,168,107,.45); color: var(--marfim); padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600; }
+main { padding: 32px 24px 56px; }
+.card { background: #fff; border: 1px solid var(--linha); border-radius: 16px; padding: 22px; margin-bottom: 20px; box-shadow: 0 6px 20px rgba(15,46,42,.05); }
+.card h2 { color: var(--floresta); font-size: 19px; margin-bottom: 12px; }
+.card h3 { color: var(--floresta); font-size: 16px; margin-bottom: 8px; }
+.po-box { background: var(--marfim); border-left: 4px solid var(--champagne); border-radius: 12px; padding: 16px 20px; margin-bottom: 24px; }
+.po-box strong { color: var(--floresta); }
+.btn { background: var(--esmeralda); color: #fff; border: 0; border-radius: 999px; padding: 10px 20px; font: 600 14px inherit; cursor: pointer; transition: .2s; text-decoration: none; display: inline-block; }
+.btn:hover { background: var(--floresta); transform: translateY(-1px); }
+.btn.alt { background: var(--champagne); color: var(--floresta); }
+.btn.gh { background: #fff; color: var(--floresta); border: 1px solid var(--linha); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.kpi { background: var(--floresta); color: #fff; border-radius: 14px; padding: 18px; border: 1px solid rgba(200,168,107,.35); }
+.kpi b { display: block; font-size: 26px; color: var(--champagne); margin-top: 4px; }
+.kpi span { font-size: 12.5px; color: #D5E0DC; }
+input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--linha); border-radius: 10px; font: 14px inherit; background: #fff; }
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--linha); text-align: left; }
+th { background: var(--marfim); color: var(--floresta); font-weight: 700; }
+.tag { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--marfim); color: var(--esmeralda); }
+.tag.hit { background: #DFF5EC; color: #115E48; }
+.tag.miss { background: #FBE9D7; color: #8A4A0F; }
+footer { text-align: center; padding: 24px; color: #5A6B65; font-size: 13px; border-top: 1px solid var(--linha); background: var(--marfim); }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="brand" href="https://www.hsgustavoo.com.br" target="_blank" rel="noopener">
+        <span class="badge-hs">hs.</span> Gustavo Henrique · Vitrine de Projetos
+      </a>
+      <nav class="nav-links">
+        <a href="https://github.com/hsgustavoo/analise-de-dados-em-planilha" target="_blank" rel="noopener">Ver Repositório</a>
+        <a href="https://www.hsgustavoo.com.br/portfolio.html" target="_blank" rel="noopener">Portfólio Oficial</a>
+        <a href="https://www.linkedin.com/in/hsgustavoo/" target="_blank" rel="noopener">LinkedIn</a>
+      </nav>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Indicadores Comerciais & Análise de Dados · ADS UNILAVRAS</div>
+      <h1>Análise de Vendas & Estoque (KPIs a partir de Planilhas)</h1>
+      <p>Cruzamento automatizado entre planilhas de Vendas e Estoque para gerar KPIs de receita, lucro, margem, desempenho regional e giro de produtos.</p>
+      <div class="pills"><span class="pill">KPIs & Métricas</span><span class="pill">Análise Comercial</span><span class="pill">Padronização de Dados</span><span class="pill">Excel + Python</span></div>
+    </div>
+  </section>
+  <main>
+    <div class="wrap">
+      <div class="po-box"><strong>Meu papel neste projeto:</strong> Estruturei os indicadores gerenciais que um gestor comercial precisa acompanhar (volume, receita, lucro, regiões e giro de estoque), especifiquei as regras de saneamento das planilhas e conduzi a construção e correção do script analítico com apoio de IA.</div>
+      
+<div class="grid-4" id="ad-kpis" style="margin-bottom:20px"></div>
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px">
+    <h2 style="margin:0">Dashboard Interativo — Dados Reais das Planilhas Excel</h2>
+    <select id="ad-reg" style="width:auto;min-width:190px">
+      <option value="TODAS">Todas as Regiões</option>
+    </select>
+  </div>
+  <div class="grid-2">
+    <div>
+      <h3>Unidades Vendidas por Região</h3>
+      <div id="ad-reg-bars" style="margin-top:10px"></div>
+    </div>
+    <div>
+      <h3>Top Produtos (Unidades e Lucro)</h3>
+      <div id="ad-prod-bars" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div>
+<div class="card">
+  <h2>Detalhamento das Vendas (<code>Controle de Vendas.xlsx</code> × <code>Controle do Esstoque.xlsx</code>)</h2>
+  <div style="overflow-x:auto"><table id="ad-table"></table></div>
+</div>
+
+    </div>
+  </main>
+  <footer>
+    Projeto arquitetado por <strong>Gustavo Henrique Silva (hsgustavoo)</strong> ·
+    <a href="https://www.hsgustavoo.com.br" target="_blank" rel="noopener">hsgustavoo.com.br</a> ·
+    <a href="https://github.com/hsgustavoo/analise-de-dados-em-planilha" target="_blank" rel="noopener">github.com/hsgustavoo/analise-de-dados-em-planilha</a>
+  </footer>
+  <script>
+const DATA = {"estoque": [{"id": "101", "nome": "Bola de futebol 24 - Adi", "data_entrada": "2024-08-06", "estoque": 20, "custo": 35.52, "preco_sugerido": 95.99}, {"id": "102", "nome": "Camiseta Vasco - Trei", "data_entrada": "2025-01-04", "estoque": 30, "custo": 92.86, "preco_sugerido": 143.9}, {"id": "103", "nome": "Chuteira Phanton - Nike", "data_entrada": "2025-01-04", "estoque": 54, "custo": 100.35, "preco_sugerido": 177.9}, {"id": "104", "nome": "Chuteira Messi - Adidas", "data_entrada": "2024-10-09", "estoque": 32, "custo": 99.1, "preco_sugerido": 152.99}, {"id": "105", "nome": "Bola de futebol 25 - Nike", "data_entrada": "2025-02-10", "estoque": 48, "custo": 29.35, "preco_sugerido": 88.9}, {"id": "106", "nome": "Camiseta Nike - Logo 25", "data_entrada": "2025-01-30", "estoque": 12, "custo": 20.93, "preco_sugerido": 75.0}, {"id": "107", "nome": "Mini Gol - Society", "data_entrada": "2024-12-27", "estoque": 24, "custo": 28.46, "preco_sugerido": 118.85}, {"id": "108", "nome": "Dumbell 10kg - FortBlend", "data_entrada": "2024-12-28", "estoque": 10, "custo": 15.9, "preco_sugerido": 68.9}, {"id": "109", "nome": "Dumbell 25kg - FortBlend", "data_entrada": "2024-12-28", "estoque": 14, "custo": 35.97, "preco_sugerido": 127.85}, {"id": "110", "nome": "Chuteira Adizera - Adidas", "data_entrada": "2024-10-09", "estoque": 26, "custo": 226.88, "preco_sugerido": 389.99}, {"id": "111", "nome": "Luva de Goleiro - Camp T4", "data_entrada": "2025-02-10", "estoque": 52, "custo": 18.66, "preco_sugerido": 72.8}], "vendas": [{"id_venda": 1, "id_produto": "101", "produto": "Bola de futebol 24 - Adi", "data_venda": "2025-02-12", "quantidade": 3, "preco": 95.99, "custo": 35.52, "receita": 287.97, "lucro": 181.41, "regiao": "Sudeste"}, {"id_venda": 2, "id_produto": "110", "produto": "Chuteira Adizera - Adidas", "data_venda": "2004-11-28", "quantidade": 6, "preco": 389.99, "custo": 226.88, "receita": 2339.94, "lucro": 978.66, "regiao": "Sudeste"}, {"id_venda": 3, "id_produto": "107", "produto": "Mini Gol - Society", "data_venda": "2025-02-15", "quantidade": 8, "preco": 118.85, "custo": 28.46, "receita": 950.8, "lucro": 723.12, "regiao": "Nordeste"}, {"id_venda": 4, "id_produto": "106", "produto": "Camiseta Nike - Logo 25", "data_venda": "2025-01-02", "quantidade": 1, "preco": 75.0, "custo": 20.93, "receita": 75.0, "lucro": 54.07, "regiao": "Sul"}, {"id_venda": 5, "id_produto": "107", "produto": "Mini Gol - Society", "data_venda": "2025-01-02", "quantidade": 1, "preco": 118.85, "custo": 28.46, "receita": 118.85, "lucro": 90.39, "regiao": "Sul"}, {"id_venda": 6, "id_produto": "107", "produto": "Mini Gol - Society", "data_venda": "2004-11-28", "quantidade": 5, "preco": 118.85, "custo": 28.46, "receita": 594.25, "lucro": 451.95, "regiao": "Nordeste"}, {"id_venda": 7, "id_produto": "111", "produto": "Luva de Goleiro - Camp T4", "data_venda": "2025-02-15", "quantidade": 8, "preco": 72.8, "custo": 18.66, "receita": 582.4, "lucro": 433.12, "regiao": "Centro-Oese"}, {"id_venda": 8, "id_produto": "109", "produto": "Dumbell 25kg - FortBlend", "data_venda": "2025-01-26", "quantidade": 6, "preco": 127.85, "custo": 35.97, "receita": 767.1, "lucro": 551.28, "regiao": "Centro-Oese"}, {"id_venda": 9, "id_produto": "101", "produto": "Bola de futebol 24 - Adi", "data_venda": "2025-01-26", "quantidade": 4, "preco": 95.99, "custo": 35.52, "receita": 383.96, "lucro": 241.88, "regiao": "Sul"}, {"id_venda": 10, "id_produto": "110", "produto": "Chuteira Adizera - Adidas", "data_venda": "2025-02-08", "quantidade": 10, "preco": 389.99, "custo": 226.88, "receita": 3899.9, "lucro": 1631.1, "regiao": "Nordeste"}, {"id_venda": 11, "id_produto": "107", "produto": "Mini Gol - Society", "data_venda": "2024-01-09", "quantidade": 2, "preco": 118.85, "custo": 28.46, "receita": 237.7, "lucro": 180.78, "regiao": "Nordeste"}, {"id_venda": 12, "id_produto": "102", "produto": "Camiseta Vasco - Trei", "data_venda": "2024-01-09", "quantidade": 6, "preco": 143.9, "custo": 92.86, "receita": 863.4, "lucro": 306.24, "regiao": "Sudeste"}, {"id_venda": 13, "id_produto": "101", "produto": "Bola de futebol 24 - Adi", "data_venda": "2025-01-04", "quantidade": 1, "preco": 95.99, "custo": 35.52, "receita": 95.99, "lucro": 60.47, "regiao": "Norte"}]};
+DATA.vendas.forEach(v => { if (v.regiao === "Centro-Oese") v.regiao = "Centro-Oeste"; });
+const regs = [...new Set(DATA.vendas.map(v => v.regiao))].sort();
+const sel = document.getElementById("ad-reg");
+regs.forEach(r => { const o = document.createElement("option"); o.value = r; o.textContent = r; sel.append(o); });
+const brl = n => "R$ " + n.toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+function renderAD() {
+  const f = sel.value;
+  const rows = f === "TODAS" ? DATA.vendas : DATA.vendas.filter(v => v.regiao === f);
+  const unidades = rows.reduce((s, r) => s + r.quantidade, 0);
+  const receita = rows.reduce((s, r) => s + r.receita, 0);
+  const lucro = rows.reduce((s, r) => s + r.lucro, 0);
+  const margem = receita ? (lucro / receita) * 100 : 0;
+
+  document.getElementById("ad-kpis").innerHTML = `
+    <div class="kpi"><span>Unidades Vendidas</span><b>${unidades}</b></div>
+    <div class="kpi"><span>Receita Bruta</span><b>${brl(receita)}</b></div>
+    <div class="kpi"><span>Lucro Líquido</span><b>${brl(lucro)}</b></div>
+    <div class="kpi"><span>Margem Média</span><b>${margem.toFixed(1)}%</b></div>
+  `;
+
+  const byReg = {};
+  rows.forEach(r => byReg[r.regiao] = (byReg[r.regiao] || 0) + r.quantidade);
+  const maxR = Math.max(1, ...Object.values(byReg));
+  document.getElementById("ad-reg-bars").innerHTML = Object.entries(byReg).sort((a,b)=>b[1]-a[1]).map(([k,v]) => `
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span>${k}</span><span>${v} un.</span></div>
+      <div style="background:#EDE7DC;border-radius:999px;height:10px;overflow:hidden;margin-top:4px"><div style="background:#1F6F5C;height:100%;width:${(v/maxR)*100}%"></div></div>
+    </div>`).join("");
+
+  const byProd = {};
+  rows.forEach(r => {
+    if (!byProd[r.produto]) byProd[r.produto] = { qtd: 0, lucro: 0 };
+    byProd[r.produto].qtd += r.quantidade;
+    byProd[r.produto].lucro += r.lucro;
+  });
+  const topP = Object.entries(byProd).sort((a,b)=>b[1].qtd - a[1].qtd).slice(0, 6);
+  const maxP = Math.max(1, ...topP.map(x => x[1].qtd));
+  document.getElementById("ad-prod-bars").innerHTML = topP.map(([k,v]) => `
+    <div style="margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;font-size:13px;font-weight:600"><span>${k}</span><span>${v.qtd} un. · ${brl(v.lucro)}</span></div>
+      <div style="background:#EDE7DC;border-radius:999px;height:10px;overflow:hidden;margin-top:4px"><div style="background:#C8A86B;height:100%;width:${(v.qtd/maxP)*100}%"></div></div>
+    </div>`).join("");
+
+  document.getElementById("ad-table").innerHTML =
+    "<thead><tr><th>#</th><th>Produto</th><th>Região</th><th>Qtd</th><th>Preço</th><th>Receita</th><th>Lucro</th></tr></thead><tbody>" +
+    rows.map(r => `<tr><td>${r.id_venda}</td><td>${r.produto}</td><td><span class="tag">${r.regiao}</span></td><td>${r.quantidade}</td><td>${brl(r.preco)}</td><td>${brl(r.receita)}</td><td><strong>${brl(r.lucro)}</strong></td></tr>`).join("") +
+    "</tbody>";
+}
+sel.onchange = renderAD;
+renderAD();
+</script>
+</body>
+</html>
